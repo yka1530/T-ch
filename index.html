@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Flight Scroll Experience</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 400vh;
+  font-family: system-ui, sans-serif;
+  background: #f5f7fa;
+}
+
+.wrapper {
+  position: fixed;
+  inset: 0;
+  display: flex;
+}
+
+/* جهة المعلومات */
+.info {
+  width: 50%;
+  padding: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.info h1 {
+  margin: 0 0 20px;
+  font-size: 36px;
+}
+
+.info p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: #333;
+}
+
+/* جهة المسار */
+.track {
+  width: 50%;
+  position: relative;
+}
+
+.path {
+  position: absolute;
+  left: 50%;
+  top: 80px;
+  bottom: 80px;
+  width: 4px;
+  background: linear-gradient(#ddd, #bbb);
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+
+.stop {
+  position: absolute;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  background: #888;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.stop.active {
+  background: #0b5cff;
+  box-shadow: 0 0 10px rgba(11,92,255,.5);
+}
+
+.plane {
+  position: absolute;
+  left: 50%;
+  font-size: 32px;
+  transform: translateX(-50%);
+  transition: top .25s ease;
+}
+
+/* نقاط المحطات */
+.stop[data-i="0"] { top: 100px; }
+.stop[data-i="1"] { top: 240px; }
+.stop[data-i="2"] { top: 380px; }
+.stop[data-i="3"] { top: 520px; }
+.stop[data-i="4"] { top: 660px; }
+
+.plane {
+  top: 100px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+  <section class="info">
+    <h1 id="title">الوجهة الأولى</h1>
+    <p id="desc">بداية الرحلة. معلومات مختصرة وواضحة عن الوجهة.</p>
+  </section>
+
+  <section class="track">
+    <div class="path"></div>
+    <div class="plane" id="plane">✈️</div>
+
+    <div class="stop" data-i="0"></div>
+    <div class="stop" data-i="1"></div>
+    <div class="stop" data-i="2"></div>
+    <div class="stop" data-i="3"></div>
+    <div class="stop" data-i="4"></div>
+  </section>
+</div>
+
+<script>
+const plane = document.getElementById("plane");
+const title = document.getElementById("title");
+const desc = document.getElementById("desc");
+const stops = document.querySelectorAll(".stop");
+
+const steps = [
+  {
+    top: 100,
+    title: "الوجهة الأولى",
+    desc: "بداية الرحلة. معلومات مختصرة وواضحة عن الوجهة."
+  },
+  {
+    top: 240,
+    title: "الوجهة الثانية",
+    desc: "محطة جديدة وتجربة مختلفة."
+  },
+  {
+    top: 380,
+    title: "الوجهة الثالثة",
+    desc: "منتصف الرحلة ونقطة تحول."
+  },
+  {
+    top: 520,
+    title: "الوجهة الرابعة",
+    desc: "اقتراب الوصول مع تفاصيل أعمق."
+  },
+  {
+    top: 660,
+    title: "الوجهة الأخيرة",
+    desc: "نهاية الرحلة والوصول للهدف."
+  }
+];
+
+window.addEventListener("scroll", () => {
+  const scrollMax = document.body.scrollHeight - innerHeight;
+  const progress = scrollY / scrollMax;
+  const index = Math.min(
+    steps.length - 1,
+    Math.floor(progress * steps.length)
+  );
+
+  plane.style.top = steps[index].top + "px";
+  title.textContent = steps[index].title;
+  desc.textContent = steps[index].desc;
+
+  stops.forEach(s => s.classList.remove("active"));
+  stops[index].classList.add("active");
+});
+</script>
+
+</body>
+</html>
